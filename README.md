@@ -115,6 +115,23 @@ npm start
 
 The API is available at `http://localhost:4000` by default.
 
+### Deploy Node and Python APIs on Render
+
+This repository can remain a single GitHub repository. Create two Render Web Services from it, each with its own root directory:
+
+| Service      | Root directory | Build command                               | Start command                                      |
+| ------------ | -------------- | ------------------------------------------- | -------------------------------------------------- |
+| Node API     | `node-api`     | `npm install`                               | `npm start`                                        |
+| Forecast API | `python-ml`    | `python -m pip install -r requirements.txt` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+
+Set environment variables in each Render service's **Environment** settings. Do not upload `.env` files or commit credentials.
+
+For the Node service, set `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `CORS_ORIGIN=https://frontend-lyart-theta-85.vercel.app`, and the Firebase Admin credential. For the Python service, set `FIREBASE_PROJECT_ID`, `CORS_ORIGIN=https://frontend-lyart-theta-85.vercel.app`, `FORECAST_COLLECTION=yield_forecasts`, and the same Firebase Admin credential. Upload the service-account JSON as a Render secret file and set `FIREBASE_SERVICE_ACCOUNT_PATH=/etc/secrets/firebase-admin.json` for both services. Alternatively, use a supported Google Application Default Credentials service identity.
+
+In the separately deployed frontend project, configure its API base URLs as `https://community-project-backend-node.onrender.com` and `https://community-project-backend-python.onrender.com`, then redeploy the frontend. Append the route paths to those base URLs, such as `/api/v1/auth/login` and `/api/v1/predict/yield`. Do not include a trailing slash in the configured CORS origin or API base URLs. The backend normalizes trailing slashes in `CORS_ORIGIN`, but exact origins are clearer.
+
+The existing `ML_API_URL` and `NODE_API_URL` settings are not currently used by application code; the frontend should call the two deployed API URLs directly unless a Node-to-Python proxy is added later. The free Render web-service tier may spin down after inactivity, so its first request can be slow.
+
 ## Forecast API
 
 Create a virtual environment and install dependencies:

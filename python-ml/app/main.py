@@ -7,9 +7,9 @@ from app.routers import predictions
 
 app = FastAPI(title="Forest Hill Tea Forecast API", version="1.0.0")
 allowed_origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in settings.cors_origin.split(",")
-    if origin.strip()
+    if origin.strip().rstrip("/")
 ]
 app.add_middleware(
     CORSMiddleware,
