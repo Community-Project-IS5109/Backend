@@ -50,12 +50,12 @@ On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
 ### Environment variables
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `4000` | Node API listening port |
-| `CORS_ORIGIN` | `http://localhost:5173` | Comma-separated allowed browser origins |
-| `FIREBASE_SERVICE_ACCOUNT_PATH` | - | Path to the Firebase Admin service-account JSON file |
-| `ML_API_URL` | `http://localhost:8000` | URL of the Python forecast service |
+| Variable                        | Default                 | Description                                          |
+| ------------------------------- | ----------------------- | ---------------------------------------------------- |
+| `PORT`                          | `4000`                  | Node API listening port                              |
+| `CORS_ORIGIN`                   | `http://localhost:5173` | Comma-separated allowed browser origins              |
+| `FIREBASE_SERVICE_ACCOUNT_PATH` | -                       | Path to the Firebase Admin service-account JSON file |
+| `ML_API_URL`                    | `http://localhost:8000` | URL of the Python forecast service                   |
 
 Set `FIREBASE_SERVICE_ACCOUNT_PATH` in `node-api/.env`, or configure Google Application Default Credentials. Keep the service-account JSON file outside Git and do not commit credentials.
 
@@ -97,18 +97,21 @@ Install and run:
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload --port 8000
+python -m app.main
 ```
+
+On PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Set `CORS_ORIGIN` to the comma-separated frontend origins that should be allowed to call the forecast API. `HOST` and `PORT` control the listening address when started with `python -m app.main`.
 
 The forecast API is available at `http://localhost:8000`. Interactive API documentation is at `http://localhost:8000/docs`.
 
 ### Environment variables
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `HOST` | `127.0.0.1` | Forecast API host |
-| `PORT` | `8000` | Forecast API port |
-| `NODE_API_URL` | `http://localhost:4000` | URL of the Node API |
+| Variable       | Default                 | Description                             |
+| -------------- | ----------------------- | --------------------------------------- |
+| `HOST`         | `127.0.0.1`             | Forecast API host                       |
+| `PORT`         | `8000`                  | Forecast API port                       |
+| `NODE_API_URL` | `http://localhost:4000` | URL of the Node API                     |
+| `CORS_ORIGIN`  | `http://localhost:5173` | Comma-separated allowed browser origins |
 
 ## API routes
 
@@ -118,14 +121,14 @@ The forecast API is available at `http://localhost:8000`. Interactive API docume
 
 Protected routes require `Authorization: Bearer <Firebase ID token>`:
 
-| Route | Purpose |
-| --- | --- |
-| `GET /api/v1/auth/me` | Return the authenticated user's profile |
-| `/api/v1/farmers` | Farmer records |
-| `/api/v1/employees` | Employee records |
-| `/api/v1/production` | Production records |
-| `/api/v1/sales` | Sales records |
-| `GET /api/v1/dashboard/summary` | Dashboard summary |
+| Route                           | Purpose                                 |
+| ------------------------------- | --------------------------------------- |
+| `GET /api/v1/auth/me`           | Return the authenticated user's profile |
+| `/api/v1/farmers`               | Farmer records                          |
+| `/api/v1/employees`             | Employee records                        |
+| `/api/v1/production`            | Production records                      |
+| `/api/v1/sales`                 | Sales records                           |
+| `GET /api/v1/dashboard/summary` | Dashboard summary                       |
 
 Resource collections support:
 
