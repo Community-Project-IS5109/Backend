@@ -12,6 +12,25 @@ const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "1mb" }));
+app.get("/", (req, res) =>
+  res.json({
+    name: "Forest Hill Tea API",
+    version: "v1",
+    health: "/health",
+    routes: {
+      signup: "POST /api/v1/auth/signup",
+      login: "POST /api/v1/auth/login",
+      refresh: "POST /api/v1/auth/refresh",
+      currentUser: "GET /api/v1/auth/me",
+      farmers: "/api/v1/farmers",
+      employees: "/api/v1/employees",
+      production: "/api/v1/production",
+      sales: "/api/v1/sales",
+      dashboardSummary: "GET /api/v1/dashboard/summary",
+      admin: "/api/v1/admin",
+    },
+  }),
+);
 app.get("/health", (req, res) =>
   res.json({ status: "ok", service: "forest-hill-tea-api" }),
 );

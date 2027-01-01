@@ -1,21 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic_settings import BaseSettings, SettingsConfigDict
 import uvicorn
 
+from app.config import settings
 from app.routers import predictions
 
-class Settings(BaseSettings):
-    host: str = "127.0.0.1"
-    port: int = 8000
-    cors_origin: str = "http://localhost:5173"
-
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
-
-
-settings = Settings()
 app = FastAPI(title="Forest Hill Tea Forecast API", version="1.0.0")
 allowed_origins = [
     origin.strip()

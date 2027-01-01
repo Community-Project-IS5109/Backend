@@ -7,7 +7,7 @@ Backend services for the Forest Hill Tea dashboard:
 
 ## Repository structure
 
-```text
+````text
 Backend/
 ├── node-api/
 │   ├── src/
@@ -18,36 +18,36 @@ Backend/
 │   │   ├── services/
 │   │   ├── utils/
 │   │   └── server.js
-│   ├── .env.example
+`GET /` returns the API route index. `GET /health` is public.
 │   └── package.json
-└── python-ml/
+The following auth routes are public unless noted. Login/signup/refresh use Firebase Authentication; set `FIREBASE_WEB_API_KEY` in `node-api/.env` to the Web API key from the same Firebase project.
+
+| Method and route | Access | Purpose |
+| --- | --- | --- |
+| `POST /api/v1/auth/signup` | Public | Create a pending account; JSON: `name`, `email`, `password`, `requestedRole` (`manager` or `data_entry`) |
+| `POST /api/v1/auth/login` | Public | Sign in an approved account; returns ID and refresh tokens |
+| `POST /api/v1/auth/refresh` | Public | Exchange a refresh token; rechecks approval |
+| `GET /api/v1/auth/me` | Approved users | Return current profile and role |
+| `GET /api/v1/admin/pending-users` | Admin | List pending signup requests |
+| `POST /api/v1/admin/users/:uid/approve` | Admin | Approve a pending account and assign `manager` or `data_entry` |
+| `POST /api/v1/admin/users/:uid/reject` | Admin | Reject a pending account |
+| `GET /api/v1/dashboard/summary` | Admin, Manager | Read dashboard totals |
+| `GET /api/v1/farmers` and `/api/v1/farmers/:id` | Approved users | List or read farmer records |
+| `POST /api/v1/farmers` | Approved users | Create a farmer record |
+| `PATCH /api/v1/farmers/:id`, `DELETE /api/v1/farmers/:id` | Manager, Admin | Update or delete a farmer record |
+| `GET /api/v1/employees` and `/api/v1/employees/:id` | Approved users | List or read employee records |
+| `POST /api/v1/employees` | Approved users | Create an employee record |
+| `PATCH /api/v1/employees/:id`, `DELETE /api/v1/employees/:id` | Manager, Admin | Update or delete an employee record |
+| `GET /api/v1/production` and `/api/v1/production/:id` | Approved users | List or read production records |
+| `POST /api/v1/production` | Approved users | Create a production record |
+| `PATCH /api/v1/production/:id`, `DELETE /api/v1/production/:id` | Manager, Admin | Update or delete a production record |
+| `GET /api/v1/sales` and `/api/v1/sales/:id` | Approved users | List or read sales records |
+| `POST /api/v1/sales` | Approved users | Create a sales record |
+| `PATCH /api/v1/sales/:id`, `DELETE /api/v1/sales/:id` | Manager, Admin | Update or delete a sales record |
     ├── app/
-    │   ├── ml_models/
+All protected Node routes require `Authorization: Bearer <Firebase ID token>`. Resource list routes accept `?limit=<number>`.
     │   ├── routers/
-    │   └── services/
-    ├── .env.example
-    └── requirements.txt
-```
-
-## Prerequisites
-
-- Node.js 20 or newer
-- Python 3.10 or newer
-- A Firebase project with Authentication and Firestore enabled
-- A Firebase Admin service-account JSON file, or configured Google Application Default Credentials
-
-## Node API
-
-Create the local environment file and install dependencies:
-
-```bash
-cd node-api
-npm install
-cp .env.example .env
-```
-
-On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
-
+Data Entry users can list, view, and create resource records. Managers and admins can also update and delete them. Admin-only account review routes cannot promote a user to admin.
 ### Environment variables
 
 | Variable                        | Default                 | Description                                          |
@@ -89,7 +89,7 @@ Public signups can request only `manager` or `data_entry`. They are recorded in 
 cd node-api
 npm install
 npm run seed:mock -- --dry-run
-```
+````
 
 Review the listed `mock-*` document IDs. The dry run does not connect to Firebase or write data.
 
@@ -137,23 +137,28 @@ source .venv/bin/activate
 Install and run:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 cp .env.example .env
 python -m app.main
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Set `CORS_ORIGIN` to the comma-separated frontend origins that should be allowed to call the forecast API. `HOST` and `PORT` control the listening address when started with `python -m app.main`.
+On PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_PATH` in `python-ml/.env` to the same Firebase project and server-only service-account key used by the Node API. The Python service can also use Google Application Default Credentials when deployed with an appropriate service identity. Set `CORS_ORIGIN` to the comma-separated frontend origins that should be allowed to call the forecast API. `HOST` and `PORT` control the listening address when started with `python -m app.main`.
 
 The forecast API is available at `http://localhost:8000`. Interactive API documentation is at `http://localhost:8000/docs`.
 
 ### Environment variables
 
-| Variable       | Default                 | Description                             |
-| -------------- | ----------------------- | --------------------------------------- |
-| `HOST`         | `127.0.0.1`             | Forecast API host                       |
-| `PORT`         | `8000`                  | Forecast API port                       |
-| `NODE_API_URL` | `http://localhost:4000` | URL of the Node API                     |
-| `CORS_ORIGIN`  | `http://localhost:5173` | Comma-separated allowed browser origins |
+| Variable                        | Default                 | Description                                                                            |
+| ------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `HOST`                          | `127.0.0.1`             | Forecast API host                                                                      |
+| `PORT`                          | `8000`                  | Forecast API port                                                                      |
+| `NODE_API_URL`                  | `http://localhost:4000` | URL of the Node API                                                                    |
+| `CORS_ORIGIN`                   | `http://localhost:5173` | Comma-separated allowed browser origins                                                |
+| `FIREBASE_PROJECT_ID`           | -                       | Firebase project ID shared with the Node API                                           |
+| `FIREBASE_SERVICE_ACCOUNT_PATH` | -                       | Server-only service-account JSON path; omit when using Application Default Credentials |
+| `FORECAST_COLLECTION`           | `yield_forecasts`       | Firestore collection used for forecast records                                         |
+
+`POST /api/v1/predict/yield` requires `Authorization: Bearer <Firebase ID token>` from a user whose `users/{uid}` Firestore profile has `status: "approved"`. Each successful request stores its owner UID, input history, period count, prediction, method, unit, and server creation timestamp in the configured forecast collection. The response includes the Firestore document ID. Never include the Firebase Admin key in frontend configuration.
 
 ## API routes
 
@@ -197,8 +202,10 @@ Required fields:
 
 ### Forecast API
 
-- `GET /health` - Service health check.
-- `POST /api/v1/predict/yield` - Generate a yield forecast.
+| Method and route             | Access         | Purpose                               |
+| ---------------------------- | -------------- | ------------------------------------- |
+| `GET /health`                | Public         | Service health check                  |
+| `POST /api/v1/predict/yield` | Approved users | Generate and persist a yield forecast |
 
 Example request:
 
@@ -209,4 +216,4 @@ Example request:
 }
 ```
 
-The response contains a baseline moving-average forecast in kilograms.
+Send the request with an approved user's Firebase ID token in the `Authorization` header. The response contains a baseline moving-average forecast in kilograms and the ID of its Firestore document.
