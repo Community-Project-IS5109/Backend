@@ -8,10 +8,11 @@ import { createPendingUser, getUserProfile } from "../services/userService.js";
 
 const allowedRequestedRoles = new Set(["manager", "data_entry"]);
 
-function httpError(status, code, message) {
+function httpError(status, code, message, expose = false) {
   const error = new Error(message);
   error.status = status;
   error.code = code;
+  error.expose = expose;
   return error;
 }
 
@@ -30,6 +31,14 @@ function validateCredentials(email, password) {
 
 function firebaseError(error, operation) {
   const code = error.firebaseCode ?? "";
+  if (code === "FIREBASE_WEB_API_KEY_MISSING") {
+    return httpError(
+      500,
+      "FIREBASE_CONFIG_MISSING",
+      "Firebase Authentication is not configured. Set FIREBASE_WEB_API_KEY in node-api/.env.",
+      true,
+    );
+  }
   if (code === "EMAIL_EXISTS") {
     return httpError(
       409,

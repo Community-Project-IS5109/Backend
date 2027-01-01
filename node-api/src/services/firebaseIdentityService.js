@@ -7,6 +7,7 @@ function configurationError() {
   const error = new Error(
     "FIREBASE_WEB_API_KEY is not configured on the backend.",
   );
+  error.firebaseCode = "FIREBASE_WEB_API_KEY_MISSING";
   error.status = 500;
   return error;
 }
