@@ -6,8 +6,12 @@ import apiRoutes from "./routes/index.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
-const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
-  .split(",")
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://frontend-lyart-theta-85.vercel.app",
+  ...(process.env.CORS_ORIGIN ?? "").split(","),
+]
+  .filter(Boolean)
   .map((origin) => origin.trim().replace(/\/+$/, ""));
 
 app.use(cors({ origin: allowedOrigins }));

@@ -53,7 +53,7 @@ Data Entry users can list, view, and create resource records. Managers and admin
 | Variable                        | Default                 | Description                                          |
 | ------------------------------- | ----------------------- | ---------------------------------------------------- |
 | `PORT`                          | `4000`                  | Node API listening port                              |
-| `CORS_ORIGIN`                   | `http://localhost:5173` | Comma-separated allowed browser origins              |
+| `CORS_ORIGIN`                   | Localhost and deployed Vercel origin | Comma-separated allowed browser origins |
 | `FIREBASE_SERVICE_ACCOUNT_PATH` | -                       | Path to the Firebase Admin service-account JSON file |
 | `FIREBASE_PROJECT_ID`           | -                       | Firebase project used by Admin SDK                   |
 | `FIREBASE_WEB_API_KEY`          | -                       | Firebase web API key used by backend auth endpoints  |
@@ -126,9 +126,9 @@ This repository can remain a single GitHub repository. Create two Render Web Ser
 
 Set environment variables in each Render service's **Environment** settings. Do not upload `.env` files or commit credentials.
 
-For the Node service, set `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `CORS_ORIGIN=https://frontend-lyart-theta-85.vercel.app`, and the Firebase Admin credential. For the Python service, set `FIREBASE_PROJECT_ID`, `CORS_ORIGIN=https://frontend-lyart-theta-85.vercel.app`, `FORECAST_COLLECTION=yield_forecasts`, and the same Firebase Admin credential. Upload the service-account JSON as a Render secret file and set `FIREBASE_SERVICE_ACCOUNT_PATH=/etc/secrets/firebase-admin.json` for both services. Alternatively, use a supported Google Application Default Credentials service identity.
+For the Node service, set `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `CORS_ORIGIN=http://localhost:5173,https://frontend-lyart-theta-85.vercel.app`, and the Firebase Admin credential. For the Python service, set `FIREBASE_PROJECT_ID`, the same comma-separated `CORS_ORIGIN`, `FORECAST_COLLECTION=yield_forecasts`, and the Firebase Admin credential. The deployed Vercel origin is also included in the code allowlist. Upload the service-account JSON as a Render secret file and set `FIREBASE_SERVICE_ACCOUNT_PATH=/etc/secrets/firebase-admin.json` for both services. Alternatively, use a supported Google Application Default Credentials service identity. Redeploy both Render services after updating CORS settings or source code.
 
-In the separately deployed frontend project, configure its API base URLs as `https://community-project-backend-node.onrender.com` and `https://community-project-backend-python.onrender.com`, then redeploy the frontend. Append the route paths to those base URLs, such as `/api/v1/auth/login` and `/api/v1/predict/yield`. Do not include a trailing slash in the configured CORS origin or API base URLs. The backend normalizes trailing slashes in `CORS_ORIGIN`, but exact origins are clearer.
+In the separately deployed frontend project, configure `VITE_API_BASE_URL=https://community-project-backend-node.onrender.com/api/v1` and `VITE_FORECAST_API_BASE_URL=https://community-project-backend-python.onrender.com/api/v1` in Vercel, then redeploy the frontend. Route paths are appended to these base URLs, such as `/auth/login` and `/predict/yield`. Do not include trailing slashes in the configured values.
 
 The existing `ML_API_URL` and `NODE_API_URL` settings are not currently used by application code; the frontend should call the two deployed API URLs directly unless a Node-to-Python proxy is added later. The free Render web-service tier may spin down after inactivity, so its first request can be slow.
 
