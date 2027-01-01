@@ -3,4 +3,5 @@ node_modules/
 serviceAccountKey.json
 *.log
 
-node-api/package-lock.json
+package-lock.json
+forest-hill-1bc8d-firebase-adminsdk-fbsvc-6c13eb3d4d.json

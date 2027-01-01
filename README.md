@@ -59,6 +59,39 @@ On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
 Set `FIREBASE_SERVICE_ACCOUNT_PATH` in `node-api/.env`, or configure Google Application Default Credentials. Keep the service-account JSON file outside Git and do not commit credentials.
 
+### Firebase project setup
+
+1. In the [Firebase Console](https://console.firebase.google.com/), create a project or select the project you will use for this application.
+2. Open **Firestore Database**, create a database, and choose a location. Use production mode; the backend connects with Firebase Admin credentials.
+3. Open **Authentication > Sign-in method** and enable the provider your frontend will use, such as Email/Password or Google.
+4. Copy the project ID from **Project settings > General** into `FIREBASE_PROJECT_ID` in `node-api/.env`.
+5. For local development, create a service-account key from **Project settings > Service accounts**. Store the downloaded JSON outside the repository and set `FIREBASE_SERVICE_ACCOUNT_PATH` to its path. On Windows, forward slashes work in `.env`, for example `C:/Users/you/keys/forest-hill-admin.json`. In a Google Cloud deployment, prefer Application Default Credentials attached to the backend's service identity instead of a downloaded key.
+6. Set `CORS_ORIGIN` to the frontend origin, start the API with `npm run dev`, and confirm `http://localhost:4000/health` responds.
+
+The frontend must initialize Firebase with its web app configuration and sign in using the provider enabled above. For API calls, get the signed-in user's Firebase ID token and send it as `Authorization: Bearer <token>`. Never put the Admin service-account JSON or its private key in frontend code. The backend stores records in the `farmers`, `employees`, `production`, and `sales` Firestore collections. The Admin SDK bypasses Firestore Security Rules, so access restrictions beyond “any signed-in user” must be enforced in the API.
+
+### Create Firestore and add mock data
+
+1. In Firebase Console, open **Firestore Database** and click **Create database**. Choose a location near your users. Production mode is appropriate because the backend uses its Admin SDK credentials.
+2. Make sure `node-api/.env` has the correct `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_PATH`. The service account needs permission to access Firestore in that project.
+3. In a terminal, run:
+
+```powershell
+cd node-api
+npm install
+npm run seed:mock -- --dry-run
+```
+
+Review the listed `mock-*` document IDs. The dry run does not connect to Firebase or write data.
+
+4. When the project ID and document list look right, seed the database:
+
+```powershell
+npm run seed:mock
+```
+
+This creates two farmers, two employees, two production records, and two sales records. The script uses fixed `mock-*` document IDs and merge writes, so rerunning it updates those sample documents without deleting other records. Do not use mock data in a production database. After seeding, check the collections in the Firestore **Data** tab or call the API with a signed-in Firebase ID token.
+
 Run in development mode:
 
 ```bash
