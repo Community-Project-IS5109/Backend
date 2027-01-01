@@ -6,5 +6,8 @@ export function errorHandler(error, req, res, next) {
     status >= 500 ? "An unexpected server error occurred." : error.message;
 
   if (status >= 500) console.error(error);
-  res.status(status).json({ error: message });
+  res.status(status).json({
+    error: message,
+    ...(status < 500 && error.code ? { code: error.code } : {}),
+  });
 }

@@ -1,10 +1,12 @@
 import { Router } from "express";
 import authRoutes from "./authRoutes.js";
+import adminRoutes from "./adminRoutes.js";
 import dashboardRoutes from "./dashboardRoutes.js";
 import { createResourceRouter } from "./resourceRoutes.js";
 
 const router = Router();
 router.use("/auth", authRoutes);
+router.use("/admin", adminRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use(
   "/farmers",
