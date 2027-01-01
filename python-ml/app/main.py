@@ -10,9 +10,9 @@ allowed_origins = [
     "http://localhost:5173",
     "https://frontend-lyart-theta-85.vercel.app",
     *[
-    origin.strip().rstrip("/")
-    for origin in settings.cors_origin.split(",")
-    if origin.strip().rstrip("/")
+        origin.strip().rstrip("/")
+        for origin in settings.cors_origin.split(",")
+        if origin.strip().rstrip("/")
     ],
 ]
 app.add_middleware(
