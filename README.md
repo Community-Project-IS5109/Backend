@@ -34,20 +34,20 @@ The following auth routes are public unless noted. Login/signup/refresh use Fire
 | `GET /api/v1/dashboard/summary` | Admin, Manager | Read dashboard totals |
 | `GET /api/v1/farmers` and `/api/v1/farmers/:id` | Approved users | List or read farmer records |
 | `POST /api/v1/farmers` | Approved users | Create a farmer record |
-| `PATCH /api/v1/farmers/:id`, `DELETE /api/v1/farmers/:id` | Manager, Admin | Update or delete a farmer record |
+| `PATCH /api/v1/farmers/:id`, `DELETE /api/v1/farmers/:id` | Data Entry, Manager, Admin | Update or delete a farmer record |
 | `GET /api/v1/employees` and `/api/v1/employees/:id` | Approved users | List or read employee records |
 | `POST /api/v1/employees` | Approved users | Create an employee record |
-| `PATCH /api/v1/employees/:id`, `DELETE /api/v1/employees/:id` | Manager, Admin | Update or delete an employee record |
+| `PATCH /api/v1/employees/:id`, `DELETE /api/v1/employees/:id` | Data Entry, Manager, Admin | Update or delete an employee record |
 | `GET /api/v1/production` and `/api/v1/production/:id` | Approved users | List or read production records |
 | `POST /api/v1/production` | Approved users | Create a production record |
-| `PATCH /api/v1/production/:id`, `DELETE /api/v1/production/:id` | Manager, Admin | Update or delete a production record |
+| `PATCH /api/v1/production/:id`, `DELETE /api/v1/production/:id` | Data Entry, Manager, Admin | Update or delete a production record |
 | `GET /api/v1/sales` and `/api/v1/sales/:id` | Approved users | List or read sales records |
 | `POST /api/v1/sales` | Approved users | Create a sales record |
-| `PATCH /api/v1/sales/:id`, `DELETE /api/v1/sales/:id` | Manager, Admin | Update or delete a sales record |
+| `PATCH /api/v1/sales/:id`, `DELETE /api/v1/sales/:id` | Data Entry, Manager, Admin | Update or delete a sales record |
     ├── app/
 All protected Node routes require `Authorization: Bearer <Firebase ID token>`. Resource list routes accept `?limit=<number>`.
     │   ├── routers/
-Data Entry users can list, view, and create resource records. Managers and admins can also update and delete them. Admin-only account review routes cannot promote a user to admin.
+Data Entry users, managers, and admins can list, view, create, update, and delete resource records. Admin-only account review routes cannot promote a user to admin.
 ### Environment variables
 
 | Variable                        | Default                 | Description                                          |
