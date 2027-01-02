@@ -54,7 +54,7 @@ Data Entry users can list, view, and create resource records. Managers and admin
 | ------------------------------- | ----------------------- | ---------------------------------------------------- |
 | `PORT`                          | `4000`                  | Node API listening port                              |
 | `CORS_ORIGIN`                   | Localhost and deployed Vercel origin | Comma-separated allowed browser origins |
-| `FIREBASE_SERVICE_ACCOUNT_PATH` | -                       | Path to the Firebase Admin service-account JSON file |
+| `FIREBASE_SERVICE_ACCOUNT`      | -                       | Full Firebase Admin service-account JSON (backend only) |
 | `FIREBASE_PROJECT_ID`           | -                       | Firebase project used by Admin SDK                   |
 | `FIREBASE_WEB_API_KEY`          | -                       | Firebase web API key used by backend auth endpoints  |
 | `INITIAL_ADMIN_EMAIL`           | -                       | Initial admin email for the one-time bootstrap       |
@@ -62,7 +62,7 @@ Data Entry users can list, view, and create resource records. Managers and admin
 | `INITIAL_ADMIN_NAME`            | `Forest Hill Admin`     | Display name for the initial admin                   |
 | `ML_API_URL`                    | `http://localhost:8000` | URL of the Python forecast service                   |
 
-Set `FIREBASE_SERVICE_ACCOUNT_PATH` in `node-api/.env`, or configure Google Application Default Credentials. Keep the service-account JSON file outside Git and do not commit credentials.
+Set `FIREBASE_SERVICE_ACCOUNT` to the full service-account JSON in each backend's environment, or use Google Application Default Credentials. Keep this admin credential backend-only; do not add it to Vercel's frontend environment, commit it, or share it publicly. `FIREBASE_WEB_API_KEY` is a different Firebase setting used by the Node API's Authentication calls.
 
 ### Firebase project setup
 
@@ -70,7 +70,7 @@ Set `FIREBASE_SERVICE_ACCOUNT_PATH` in `node-api/.env`, or configure Google Appl
 2. Open **Firestore Database**, create a database, and choose a location. Use production mode; the backend connects with Firebase Admin credentials.
 3. Open **Authentication > Sign-in method** and enable **Email/Password**.
 4. From **Project settings > General**, copy the project ID into `FIREBASE_PROJECT_ID` and the Web API key into `FIREBASE_WEB_API_KEY` in `node-api/.env`. The Web API key is Firebase project configuration, not the Admin private key; keep both values configured only on the backend for this architecture.
-5. For local development, create a service-account key from **Project settings > Service accounts**. Store the downloaded JSON outside the repository and set `FIREBASE_SERVICE_ACCOUNT_PATH` to its path. On Windows, forward slashes work in `.env`, for example `C:/Users/you/keys/forest-hill-admin.json`. In a Google Cloud deployment, prefer Application Default Credentials attached to the backend's service identity instead of a downloaded key.
+5. For local development, create a service-account key from **Project settings > Service accounts** and set `FIREBASE_SERVICE_ACCOUNT` to the full JSON contents in the backend's ignored `.env`. In a Google Cloud deployment, prefer Application Default Credentials attached to the backend's service identity instead of a downloaded key.
 6. Set `CORS_ORIGIN` to the frontend origin, start the API with `npm run dev`, and confirm `http://localhost:4000/health` responds.
 
 The frontend calls this Node API for signup and login. The backend uses `FIREBASE_WEB_API_KEY` to communicate with Firebase Authentication; the browser does not need Firebase credentials or the Firebase client SDK. The Admin service-account JSON and its private key must remain backend-only.
@@ -82,7 +82,7 @@ Public signups can request only `manager` or `data_entry`. They are recorded in 
 ### Create Firestore and add mock data
 
 1. In Firebase Console, open **Firestore Database** and click **Create database**. Choose a location near your users. Production mode is appropriate because the backend uses its Admin SDK credentials.
-2. Make sure `node-api/.env` has the correct `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_PATH`. The service account needs permission to access Firestore in that project.
+2. Make sure `node-api/.env` has the correct `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT` JSON for local seeding. The service account needs permission to access Firestore in that project.
 3. In a terminal, run:
 
 ```powershell
@@ -126,7 +126,7 @@ This repository can remain a single GitHub repository. Create two Render Web Ser
 
 Set environment variables in each Render service's **Environment** settings. Do not upload `.env` files or commit credentials.
 
-For the Node service, set `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `CORS_ORIGIN=http://localhost:5173,https://frontend-lyart-theta-85.vercel.app`, and the Firebase Admin credential. For the Python service, set `FIREBASE_PROJECT_ID`, the same comma-separated `CORS_ORIGIN`, `FORECAST_COLLECTION=yield_forecasts`, and the Firebase Admin credential. The deployed Vercel origin is also included in the code allowlist. Upload the service-account JSON as a Render secret file and set `FIREBASE_SERVICE_ACCOUNT_PATH=/etc/secrets/firebase-admin.json` for both services. Alternatively, use a supported Google Application Default Credentials service identity. Redeploy both Render services after updating CORS settings or source code.
+For the Node service, set `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `CORS_ORIGIN=http://localhost:5173,https://frontend-lyart-theta-85.vercel.app`, and `FIREBASE_SERVICE_ACCOUNT` to the complete service-account JSON contents. For the Python service, set `FIREBASE_PROJECT_ID`, the same comma-separated `CORS_ORIGIN`, `FORECAST_COLLECTION=yield_forecasts`, and the same `FIREBASE_SERVICE_ACCOUNT` JSON contents. Add the service-account variable only to the two Render backend services, never the Vercel frontend. Alternatively, use a supported Google Application Default Credentials service identity. Redeploy both Render services after updating settings or source code.
 
 In the separately deployed frontend project, configure `VITE_API_BASE_URL=https://community-project-backend-node.onrender.com/api/v1` and `VITE_FORECAST_API_BASE_URL=https://community-project-backend-python.onrender.com/api/v1` in Vercel, then redeploy the frontend. Route paths are appended to these base URLs, such as `/auth/login` and `/predict/yield`. Do not include trailing slashes in the configured values.
 
@@ -159,21 +159,21 @@ cp .env.example .env
 python -m app.main
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_PATH` in `python-ml/.env` to the same Firebase project and server-only service-account key used by the Node API. The Python service can also use Google Application Default Credentials when deployed with an appropriate service identity. Set `CORS_ORIGIN` to the comma-separated frontend origins that should be allowed to call the forecast API. `HOST` and `PORT` control the listening address when started with `python -m app.main`.
+On PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT` in `python-ml/.env` to the same Firebase project and server-only service-account JSON used by the Node API. The Python service can also use Google Application Default Credentials when deployed with an appropriate service identity. Set `CORS_ORIGIN` to the comma-separated frontend origins that should be allowed to call the forecast API. `HOST` and `PORT` control the listening address when started with `python -m app.main`.
 
 The forecast API is available at `http://localhost:8000`. Interactive API documentation is at `http://localhost:8000/docs`.
 
 ### Environment variables
 
-| Variable                        | Default                 | Description                                                                            |
-| ------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
-| `HOST`                          | `127.0.0.1`             | Forecast API host                                                                      |
-| `PORT`                          | `8000`                  | Forecast API port                                                                      |
-| `NODE_API_URL`                  | `http://localhost:4000` | URL of the Node API                                                                    |
-| `CORS_ORIGIN`                   | `http://localhost:5173` | Comma-separated allowed browser origins                                                |
-| `FIREBASE_PROJECT_ID`           | -                       | Firebase project ID shared with the Node API                                           |
-| `FIREBASE_SERVICE_ACCOUNT_PATH` | -                       | Server-only service-account JSON path; omit when using Application Default Credentials |
-| `FORECAST_COLLECTION`           | `yield_forecasts`       | Firestore collection used for forecast records                                         |
+| Variable                   | Default                 | Description                                                                            |
+| -------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `HOST`                     | `127.0.0.1`             | Forecast API host                                                                      |
+| `PORT`                     | `8000`                  | Forecast API port                                                                      |
+| `NODE_API_URL`             | `http://localhost:4000` | URL of the Node API                                                                    |
+| `CORS_ORIGIN`              | `http://localhost:5173` | Comma-separated allowed browser origins                                                |
+| `FIREBASE_PROJECT_ID`      | -                       | Firebase project ID shared with the Node API                                           |
+| `FIREBASE_SERVICE_ACCOUNT` | -                       | Full server-only service-account JSON; omit when using Application Default Credentials |
+| `FORECAST_COLLECTION`      | `yield_forecasts`       | Firestore collection used for forecast records                                         |
 
 `POST /api/v1/predict/yield` requires `Authorization: Bearer <Firebase ID token>` from a user whose `users/{uid}` Firestore profile has `status: "approved"`. Each successful request stores its owner UID, input history, period count, prediction, method, unit, and server creation timestamp in the configured forecast collection. The response includes the Firestore document ID. Never include the Firebase Admin key in frontend configuration.
 
