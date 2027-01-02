@@ -1,4 +1,4 @@
-from pathlib import Path
+import json
 from typing import Any
 
 import firebase_admin
@@ -16,14 +16,19 @@ def get_firebase_app() -> firebase_admin.App:
         if not settings.firebase_project_id:
             raise RuntimeError("Set FIREBASE_PROJECT_ID in python-ml/.env.")
 
-        service_account_path = settings.firebase_service_account_path
-        if service_account_path:
-            if not Path(service_account_path).is_file():
+        service_account_json = settings.firebase_service_account
+        if service_account_json:
+            try:
+                service_account = json.loads(service_account_json)
+            except json.JSONDecodeError as error:
                 raise RuntimeError(
-                    "FIREBASE_SERVICE_ACCOUNT_PATH does not point to an existing "
-                    "service-account JSON file."
-                )
-            credential = credentials.Certificate(service_account_path)
+                    "FIREBASE_SERVICE_ACCOUNT must contain valid service-account JSON."
+                ) from error
+            if isinstance(service_account.get("private_key"), str):
+                service_account["private_key"] = service_account[
+                    "private_key"
+                ].replace("\\n", "\n")
+            credential = credentials.Certificate(service_account)
         else:
             credential = credentials.ApplicationDefault()
 

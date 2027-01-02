@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import {
   applicationDefault,
   cert,
@@ -13,17 +12,27 @@ let services;
 
 export function getFirebaseServices() {
   if (!services) {
-    const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-    if (serviceAccountPath && !existsSync(serviceAccountPath)) {
-      throw new Error(
-        "FIREBASE_SERVICE_ACCOUNT_PATH does not point to an existing file. " +
-          "Set it to the downloaded service-account JSON path in node-api/.env, " +
-          "or clear it and configure Google Application Default Credentials.",
-      );
+    const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+    let credential;
+    if (serviceAccountJson) {
+      let serviceAccount;
+      try {
+        serviceAccount = JSON.parse(serviceAccountJson);
+      } catch {
+        throw new Error(
+          "FIREBASE_SERVICE_ACCOUNT must contain valid service-account JSON.",
+        );
+      }
+      if (typeof serviceAccount.private_key === "string") {
+        serviceAccount.private_key = serviceAccount.private_key.replace(
+          /\\n/g,
+          "\n",
+        );
+      }
+      credential = cert(serviceAccount);
+    } else {
+      credential = applicationDefault();
     }
-    const credential = serviceAccountPath
-      ? cert(JSON.parse(readFileSync(serviceAccountPath, "utf8")))
-      : applicationDefault();
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const app =
       getApps()[0] ??

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
         "http://localhost:5173,https://frontend-lyart-theta-85.vercel.app"
     )
     firebase_project_id: str | None = None
-    firebase_service_account_path: str | None = None
+    firebase_service_account: str | None = None
     forecast_collection: str = "yield_forecasts"
 
     model_config = SettingsConfigDict(
