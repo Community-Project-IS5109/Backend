@@ -26,12 +26,12 @@ export function createResourceRouter(options) {
   );
   router.patch(
     "/:id",
-    requireRole("admin", "manager"),
+    requireRole("admin", "manager", "data_entry"),
     asyncHandler(controller.update),
   );
   router.delete(
     "/:id",
-    requireRole("admin", "manager"),
+    requireRole("admin", "manager", "data_entry"),
     asyncHandler(controller.remove),
   );
 
